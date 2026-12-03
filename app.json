@@ -9,6 +9,14 @@
     "ios": {
       "bundleIdentifier": "com.kennymx.midpoint.ios",
       "supportsTablet": true
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Midpoint to use your location as a meetup starting point."
+        }
+      ]
+    ]
   }
 }
