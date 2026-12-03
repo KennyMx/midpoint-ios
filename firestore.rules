@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function openMeetup(meetup) {
+      return request.auth != null
+        && meetup.matches('[0-9a-f]{32}')
+        && request.time < get(/databases/$(database)/documents/meetups/$(meetup)).data.createdAt + duration.value(24, 'h');
+    }
+
+    match /meetups/{meetup} {
+      allow get: if openMeetup(meetup);
+      allow create: if request.auth != null && meetup.matches('[0-9a-f]{32}')
+        && request.resource.data.keys().hasOnly(['owner', 'createdAt', 'placeId'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.placeId == '';
+      allow update: if openMeetup(meetup)
+        && (resource.data.owner == request.auth.uid
+          || exists(/databases/$(database)/documents/meetups/$(meetup)/people/$(request.auth.uid)))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['placeId'])
+        && request.resource.data.placeId is string
+        && request.resource.data.placeId.size() <= 250;
+
+      match /people/{uid} {
+        allow read: if openMeetup(meetup);
+        allow create, update: if openMeetup(meetup) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'latitude', 'longitude'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+          && request.resource.data.latitude is number && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+          && request.resource.data.longitude is number && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}
