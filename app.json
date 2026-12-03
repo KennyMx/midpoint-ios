@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Midpoint",
+    "slug": "midpoint-ios",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#eaf0ff",
+    "ios": {
+      "bundleIdentifier": "com.kennymx.midpoint.ios",
+      "supportsTablet": true
+    }
+  }
+}
